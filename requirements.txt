@@ -1,0 +1,7 @@
+numpy
+Pillow
+opencv-python
+PySide6
+pillow-heif
+scipy
+shapely
