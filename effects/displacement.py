@@ -7,11 +7,7 @@ def generate_displacement(
     image, amount=28.0, scale=28.0, direction="both",
     localized=True, seed=42,
 ):
-    """
-    Return a visibly warped RGBA photo. amount is displacement strength in pixels.
-    scale controls the size of the distortion features; lower values create tighter
-    distortions. Localized mode concentrates the warp into several broad regions.
-    """
+    
     source = np.asarray(image.convert("RGB"))
     height, width = source.shape[:2]
     rng = np.random.default_rng(seed)
@@ -22,7 +18,6 @@ def generate_displacement(
         field = rng.normal(0, 1, (sh, sw)).astype(np.float32)
         return cv2.resize(field, (width, height), interpolation=cv2.INTER_CUBIC)
 
-    # Combine broad bends with smaller turbulent movement.
     dx = smooth_field(scale) * 0.78 + smooth_field(max(5, scale/3)) * 0.22
     dy = smooth_field(scale) * 0.78 + smooth_field(max(5, scale/3)) * 0.22
     dx /= max(float(dx.std()), 1e-6)

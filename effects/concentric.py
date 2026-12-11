@@ -8,11 +8,11 @@ def generate_concentric(
     color=(72, 160, 151), opacity=220, line_width=2,
     distortion=0.025, cluster_spread=0.025, seed=42,
 ):
-    """Generate several dense clusters of subtly irregular concentric contours."""
     width, height = size
     layer = Image.new("RGBA", size, (0, 0, 0, 0))
     draw = ImageDraw.Draw(layer)
     rng = np.random.default_rng(seed)
+    
     if centers is None:
         centers = [
             (0.12, 0.20), (0.48, 0.16), (0.82, 0.22),

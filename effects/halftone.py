@@ -10,10 +10,6 @@ def generate_halftone(
     opacity=210,
     angle_degrees=0,
 ):
-    """
-    Generate a transparent dot-screen overlay based on source-image brightness.
-    Darker source areas produce larger dots.
-    """
     source = image.convert("RGB")
     width, height = source.size
     gray = np.asarray(source.convert("L"), dtype=np.float32) / 255.0
@@ -25,7 +21,6 @@ def generate_halftone(
     step = max(2, int(spacing))
     radius_limit = max(0.5, float(max_radius))
 
-    # Sample a rotated lattice, while keeping coordinates in image space.
     diagonal = int(np.hypot(width, height))
     for gy in range(-diagonal, diagonal, step):
         for gx in range(-diagonal, diagonal, step):

@@ -2,24 +2,20 @@ import numpy as np
 from PIL import Image
 
 
-def blend_images(base_image, effect_layer, mask=None, opacity=1.0, blend_mode="normal"):
-    """
-    Blend an RGBA effect layer over a photo.
-    Supported modes: normal, multiply, screen, difference, color_dodge, add.
-    The mask is grayscale: black hides the effect; white reveals it.
-    """
+def blend_images(base_image, effect_layer, mask=None, opacity=1.0, blend_mode="difference"):
+    
     base = base_image.convert("RGBA")
     effect = effect_layer.convert("RGBA")
 
     if base.size != effect.size:
-        raise ValueError(f"Image sizes differ: base={base.size}, effect={effect.size}")
+        raise ValueError(f"images sizes too different: base={base.size}, effect={effect.size}")
 
     if mask is None:
         mask = Image.new("L", base.size, 255)
     else:
         mask = mask.convert("L")
         if mask.size != base.size:
-            raise ValueError("Mask must have the same dimensions as the images.")
+            raise ValueError("images and mask need same size")
 
     b = np.asarray(base).astype(np.float32) / 255.0
     e = np.asarray(effect).astype(np.float32) / 255.0
@@ -44,7 +40,7 @@ def blend_images(base_image, effect_layer, mask=None, opacity=1.0, blend_mode="n
     elif blend_mode == "add":
         blended = np.clip(base_rgb + effect_rgb, 0.0, 1.0)
     else:
-        raise ValueError(f"Unsupported blend mode: {blend_mode}")
+        raise ValueError(f"{blend_mode} doesn't exist yet :/")
 
     alpha = e[:, :, 3] * m * float(np.clip(opacity, 0.0, 1.0))
     out_rgb = base_rgb * (1.0 - alpha[:, :, None]) + blended * alpha[:, :, None]

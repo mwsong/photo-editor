@@ -3,14 +3,12 @@ from PIL import Image
 
 
 def create_full_mask(size, value=255):
-    """Create a fully enabled (white) or disabled (black) grayscale mask."""
     return Image.new("L", size, int(np.clip(value, 0, 255)))
 
 
 def create_elliptical_mask(
     size, center=(0.5, 0.5), radii=(0.35, 0.35), feather=0.25, invert=False
 ):
-    """White inside an ellipse, smoothly fading to black outside."""
     width, height = size
     yy, xx = np.mgrid[0:height, 0:width]
     cx, cy = center[0] * width, center[1] * height
@@ -26,7 +24,6 @@ def create_elliptical_mask(
 
 
 def create_linear_mask(size, start=(0.0, 0.0), end=(1.0, 1.0), invert=False):
-    """Create a grayscale gradient progressing from black to white."""
     width, height = size
     yy, xx = np.mgrid[0:height, 0:width]
     sx, sy = start[0] * width, start[1] * height

@@ -9,10 +9,7 @@ def generate_glitch(
     cluster_spread=0.075, displacement=0.045,
     centers=None, opacity=245, seed=42,
 ):
-    """
-    Make dense, localized glitch clusters from variable-size photo fragments.
-    Fragment dimensions are fractions of the image width and height.
-    """
+
     source = image.convert("RGB")
     width, height = source.size
     layer = Image.new("RGBA", source.size, (0, 0, 0, 0))
@@ -28,8 +25,6 @@ def generate_glitch(
         fw = int(np.clip(rng.uniform(min_fragment_fraction[0], max_fragment_fraction[0]) * width, 5, width))
         fh = int(np.clip(rng.uniform(min_fragment_fraction[1], max_fragment_fraction[1]) * height, 5, height))
 
-        # Source and destination stay near the same cluster, but are offset enough
-        # to create a visible broken/repeated-image effect.
         sx = int(np.clip(anchor[0] * width + rng.normal(0, cluster_spread * width) - fw/2, 0, width-fw))
         sy = int(np.clip(anchor[1] * height + rng.normal(0, cluster_spread * height) - fh/2, 0, height-fh))
         dx = int(rng.normal(0, displacement * width))

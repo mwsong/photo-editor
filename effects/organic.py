@@ -15,7 +15,6 @@ def generate_organic(
     scale=1.0, crosshair_probability=0.35, crosshair_color=(35, 35, 35),
     crosshair_width=1, crosshair_length=1.35, seed=42,
 ):
-    """Palette circles with fine outlines, center dots and occasional crosshairs."""
     width, height = size
     layer = Image.new("RGBA", size, (0, 0, 0, 0))
     draw = ImageDraw.Draw(layer)

@@ -8,7 +8,6 @@ from effects.displacement import generate_displacement
 from effects.glitch import generate_glitch
 from effects.halftone import generate_halftone
 from effects.organic import generate_organic
-from effects.vectors import generate_vectors
 
 
 ROOT = Path(__file__).resolve().parent
@@ -26,7 +25,6 @@ photo = Image.open(INPUT_PATH).convert("RGB")
 size = photo.size
 full_mask = create_full_mask(size)
 
-# 1. ORGANIC: preserve the style; increase circle size only.
 organic = generate_organic(
     size,
     circle_count=75,
@@ -47,7 +45,6 @@ organic2 = generate_organic(
     seed=32,
 )
 
-# 2. CONCENTRIC: multiple independent clusters across the photograph.
 concentric = generate_concentric(
     size,
     cluster_count=5,
@@ -60,13 +57,6 @@ concentric = generate_concentric(
     seed=3,
 )
 
-# Other effects retained for comparison.
-vectors = generate_vectors(
-    size, path_count=24, color=(205, 225, 220),
-    opacity=165, line_width=1, seed=5,
-)
-
-# 3. GLITCH: dense groups of varied-size fragments.
 glitch = generate_glitch(
     photo,
     fragment_count=90,
@@ -84,7 +74,6 @@ halftone = generate_halftone(
     color=(18, 28, 30), opacity=180, angle_degrees=0,
 )
 
-# 4. DISPLACEMENT: stronger, localized warping.
 displaced_photo = generate_displacement(
     photo,
     amount=32,
@@ -94,26 +83,19 @@ displaced_photo = generate_displacement(
     seed=9,
 )
 
-# Save individual previews. Transparent effects can be viewed over the photo
-# by opening the corresponding *_over_photo.jpg preview as well.
-organic.save(EXPORT_DIR / "test_organic.png")
-concentric.save(EXPORT_DIR / "test_concentric.png")
-vectors.save(EXPORT_DIR / "test_vectors.png")
 glitch.save(EXPORT_DIR / "test_glitch.png")
 halftone.save(EXPORT_DIR / "test_halftone.png")
 displaced_photo.convert("RGB").save(EXPORT_DIR / "test_displacement.jpg", quality=95)
 
 for name, layer in [
     ("organic", organic), ("concentric", concentric),
-    ("vectors", vectors), ("glitch", glitch), ("halftone", halftone),
+    ("glitch", glitch), ("halftone", halftone),
 ]:
     preview = composite_effects(photo, [
         {"layer": layer, "mask": full_mask, "opacity": 1.0}
     ])
     preview.convert("RGB").save(EXPORT_DIR / f"{name}_over_photo.jpg", quality=94)
 
-# Composite order: displaced image first, then texture and graphic overlays.
-# The displacement mask confines the strongest change to broad regions.
 displacement_mask = create_elliptical_mask(
     size, center=(0.52, 0.52), radii=(0.48, 0.48), feather=0.55
 )
