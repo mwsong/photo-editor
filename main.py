@@ -1,101 +1,119 @@
-
+from pathlib import Path
 from PIL import Image
 
-from engine.masks import create_elliptical_mask
-from engine.renderer import blend_images
-
+from engine.compositor import composite_effects
+from engine.masks import create_full_mask, create_elliptical_mask
 from effects.concentric import generate_concentric
+from effects.displacement import generate_displacement
+from effects.glitch import generate_glitch
+from effects.halftone import generate_halftone
 from effects.organic import generate_organic
 from effects.vectors import generate_vectors
-from effects.glitch import generate_glitch
 
 
-# Load original photograph.
-image = Image.open(
-    "assets/test_images/IMG_9221.jpeg"
-).convert("RGB")
+ROOT = Path(__file__).resolve().parent
+INPUT_PATH = ROOT / "assets" / "test_images" / "IMG_9221.jpeg"
+EXPORT_DIR = ROOT / "exports"
+EXPORT_DIR.mkdir(exist_ok=True)
 
-size = image.size
+if not INPUT_PATH.exists():
+    raise FileNotFoundError(
+        f"Couldn't find the test photo at:\\n{INPUT_PATH}\\n"
+        "Put a JPG named test.jpg in assets/test_images, or change INPUT_PATH in main.py."
+    )
 
+photo = Image.open(INPUT_PATH).convert("RGB")
+size = photo.size
+full_mask = create_full_mask(size)  # white = effect visible everywhere
 
-mask = create_elliptical_mask(
-    size=size,
-    center=(0.80, 0.20),
-    radii=(0.25, 0.30),
-    feather=0.40
+# --- Generate each effect independently ---
+organic = generate_organic(
+    size,
+    circle_count=75,
+    min_radius=10,
+    max_radius=30,
+    spread=0.055,
+    opacity=245,
+    seed=12,
 )
-
 
 concentric = generate_concentric(
-    size=size,
-    center=(0.80, 0.20),
-    base_radius=35,
-    ring_count=20,
-    spacing=12,
-    distortion=0.5,
-    seed=42
+    size,
+    center=(0.78, 0.22),
+    base_radius=18,
+    ring_count=12,
+    spacing=7,
+    color=(65, 155, 148),
+    opacity=190,
+    seed=3,
 )
-
-
-organic = generate_organic(
-    size=size,
-    centers=[(0.75, 0.25), (0.85, 0.35)],
-    circle_count=12,
-    min_radius=30,
-    max_radius=130,
-    distortion=0.35,
-    seed=15
-)
-
 
 vectors = generate_vectors(
-    size=size,
-    start=(0.1, 0.8),
-    end=(0.9, 0.2),
-    path_count=35,
-    curvature=0.15,
-    randomness=0.05,
-    seed=20
+    size,
+    path_count=24,
+    color=(205, 225, 220),
+    opacity=165,
+    line_width=1,
+    seed=5,
 )
-
 
 glitch = generate_glitch(
-    image=image,
-    fragment_count=20,
-    fragment_size=(30, 30),
-    max_displacement=80,
-    seed=10
+    photo,
+    fragment_count=35,
+    fragment_size=(24, 18),
+    max_displacement=65,
+    opacity=230,
+    seed=7,
 )
 
-
-result = image.convert("RGBA")
-
-result = blend_images(
-    result, concentric, mask,
-    opacity=0.8,
-    blend_mode="normal"
+halftone = generate_halftone(
+    photo,
+    spacing=10,
+    max_radius=3.2,
+    color=(18, 28, 30),
+    opacity=180,
+    angle_degrees=0,
 )
 
-result = blend_images(
-    result, organic, mask,
-    opacity=0.7,
-    blend_mode="difference"
+# Displacement is a transformed copy of the photo, not a transparent drawing.
+displaced_photo = generate_displacement(
+    photo,
+    amount=5,
+    scale=65,
+    direction="both",
+    seed=9,
 )
 
-result = blend_images(
-    result, vectors, mask,
-    opacity=0.8,
-    blend_mode="normal"
+# --- Save individual previews so you can judge each effect separately ---
+organic.save(EXPORT_DIR / "test_organic.png")
+concentric.save(EXPORT_DIR / "test_concentric.png")
+vectors.save(EXPORT_DIR / "test_vectors.png")
+glitch.save(EXPORT_DIR / "test_glitch.png")
+halftone.save(EXPORT_DIR / "test_halftone.png")
+displaced_photo.save(EXPORT_DIR / "test_displacement.png")
+
+# --- Composite: order matters; later layers appear on top ---
+# Start with the photo, then apply a subtle displaced-photo blend, then graphics.
+result = composite_effects(
+    photo,
+    [
+        {
+            "layer": displaced_photo,
+            "mask": create_elliptical_mask(
+                size, center=(0.50, 0.50), radii=(0.48, 0.48), feather=0.35
+            ),
+            "opacity": 0.35,
+            "blend_mode": "normal",
+        },
+        {"layer": halftone, "mask": full_mask, "opacity": 0.55, "blend_mode": "normal"},
+        {"layer": glitch, "mask": full_mask, "opacity": 0.85, "blend_mode": "normal"},
+        {"layer": concentric, "mask": full_mask, "opacity": 1.0, "blend_mode": "normal"},
+        {"layer": vectors, "mask": full_mask, "opacity": 0.9, "blend_mode": "normal"},
+        {"layer": organic, "mask": full_mask, "opacity": 1.0, "blend_mode": "normal"},
+    ],
 )
 
-result = blend_images(
-    result, glitch, mask,
-    opacity=0.5,
-    blend_mode="normal"
-)
-
-
-# Export.
-result.save("exports/second_experiment.png")
-
-print("Rendering complete!")
+result.convert("RGB").save(EXPORT_DIR / "full_experiment.jpg", quality=95)
+print("Rendering complete.")
+print(f"Input: {INPUT_PATH}")
+print(f"Exports: {EXPORT_DIR}")

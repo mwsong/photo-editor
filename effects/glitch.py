@@ -1,37 +1,37 @@
-import numpy as np 
-from PIL import Image 
+import numpy as np
+from PIL import Image
 
-#later plan to add, random blend modes per fragment, RGB channel offsets, differentiation in fragment size
-#and clusters of displaced squares
+
 def generate_glitch(
-        image, 
-        fragment_count=25, 
-        fragment_size=(30,30),
-        max_displacement=100,
-        seed=42
+    image,
+    fragment_count=35,
+    fragment_size=(24, 18),
+    max_displacement=65,
+    opacity=230,
+    seed=42,
 ):
-    image = image.convert("RGB")
-    width, height = image.size
-    layer = Image.new("RGBA", image.size, (0,0,0,0))
+    """
+    Copy small rectangular fragments from the source photo to displaced
+    positions. The original photo remains underneath the returned transparent
+    layer, so this is a non-destructive overlay.
+    """
+    source = image.convert("RGB")
+    width, height = source.size
+    fw = min(max(1, int(fragment_size[0])), width)
+    fh = min(max(1, int(fragment_size[1])), height)
+    layer = Image.new("RGBA", source.size, (0, 0, 0, 0))
     rng = np.random.default_rng(seed)
 
-    fw, fh = fragment_size
-    for _ in range(fragment_count):
-        #random source position, extract pixels to move 
-        sx = rng.integers(0, width - fw + 1)
-        sy = rng.integers(0, height - fh + 1)
-
-        fragment = image.crop((sx, sy, sx+fw, sy+fh))
-
-        #displacement
-        dx = rng.integers(-max_displacement, max_displacement + 1)
-        dy = rng.integers(-max_displacement, max_displacement + 1)
-
-        #new dest
+    for _ in range(int(fragment_count)):
+        sx = int(rng.integers(0, width - fw + 1))
+        sy = int(rng.integers(0, height - fh + 1))
+        dx = int(rng.integers(-max_displacement, max_displacement + 1))
+        dy = int(rng.integers(-max_displacement, max_displacement + 1))
         nx = int(np.clip(sx + dx, 0, width - fw))
         ny = int(np.clip(sy + dy, 0, height - fh))
-
-        fragment = fragment.convert("RGBA")
-
-        layer.alpha_composite(fragment, (nx,ny))
+        fragment = source.crop((sx, sy, sx + fw, sy + fh)).convert("RGBA")
+        if opacity < 255:
+            alpha = Image.new("L", fragment.size, int(np.clip(opacity, 0, 255)))
+            fragment.putalpha(alpha)
+        layer.alpha_composite(fragment, (nx, ny))
     return layer

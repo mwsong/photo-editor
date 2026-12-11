@@ -1,65 +1,32 @@
-import numpy as np 
-from PIL import Image, ImageDraw 
+import numpy as np
+from PIL import Image, ImageDraw
+
 
 def generate_concentric(
-        size, 
-        center=(0.8, 0.2), 
-        base_radius=80, 
-        ring_count=12, 
-        spacing=12, 
-        color=(220, 210, 190), 
-        opacity=180, 
-        line_width=2, 
-        distortion=0.15, 
-        seed = 42
+    size,
+    center=(0.78, 0.22),
+    base_radius=18,
+    ring_count=10,
+    spacing=7,
+    color=(72, 160, 151),
+    opacity=190,
+    line_width=1,
+    distortion=0.025,
+    seed=42,
 ):
-    width, height = size 
-    layer = Image.new("RGBA", size, (0,0,0,0))
-
+    """Generate subtly irregular concentric contour rings on transparency."""
+    width, height = size
+    layer = Image.new("RGBA", size, (0, 0, 0, 0))
     draw = ImageDraw.Draw(layer)
-
-    cx = center[0] * width
-    cy = center[1] * height #normalized center
-
     rng = np.random.default_rng(seed)
-    num_points = 240 #num points to approximate each circl
-
-    angles = np.linspace(
-        0,
-        2*np.pi, 
-        num_points, 
-        endpoint=False
-    )
+    cx, cy = center[0] * width, center[1] * height
+    angles = np.linspace(0, 2 * np.pi, 240, endpoint=False)
 
     for ring in range(ring_count):
-        radius = base_radius + ring * spacing 
-        wave_1 = np.sin(angles*3 + ring*0.4)
-        wave_2 = np.sin(angles*7 - ring*0.2)
-
-        random_noise = rng.normal(
-            0, 
-            0.15, 
-            num_points
-        )
-
-        variation =(
-            0.55 * wave_1 + 0.30 * wave_2 + 0.15 * random_noise
-        )#low freq wave + high freq wave + random noise
-
-        irregular_radius = radius + (
-            variation * spacing * distortion
-        )
-
-        x = cx + irregular_radius * np.cos(angles)
-        y = cy + irregular_radius * np.sin(angles)
-
-        points = list(zip(x, y))
-
-        draw.line(
-            points + [points[0]], 
-            fill=(*color, opacity), 
-            width=line_width, 
-            joint="curve"
-        )
-
+        radius = base_radius + ring * spacing
+        wave = 0.55 * np.sin(angles * 3 + ring * 0.35) + 0.30 * np.sin(angles * 7 - ring * 0.2)
+        noise = rng.normal(0, 0.15, len(angles))
+        r = radius * (1 + distortion * (wave + noise))
+        points = list(zip(cx + r * np.cos(angles), cy + r * np.sin(angles)))
+        draw.line(points + [points[0]], fill=(*color, int(opacity)), width=max(1, int(line_width)))
     return layer
