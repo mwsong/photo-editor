@@ -24,92 +24,109 @@ if not INPUT_PATH.exists():
 
 photo = Image.open(INPUT_PATH).convert("RGB")
 size = photo.size
-full_mask = create_full_mask(size)  # white = effect visible everywhere
+full_mask = create_full_mask(size)
 
-# --- Generate each effect independently ---
+# 1. ORGANIC: preserve the style; increase circle size only.
 organic = generate_organic(
     size,
     circle_count=75,
-    min_radius=10,
-    max_radius=30,
+    min_radius=22,
+    max_radius=90,
     spread=0.055,
     opacity=245,
     seed=12,
 )
 
+organic2 = generate_organic(
+    size,
+    circle_count=75,
+    min_radius=22,
+    max_radius=55,
+    spread=0.08,
+    opacity=220,
+    seed=32,
+)
+
+# 2. CONCENTRIC: multiple independent clusters across the photograph.
 concentric = generate_concentric(
     size,
-    center=(0.78, 0.22),
-    base_radius=18,
-    ring_count=12,
-    spacing=7,
+    cluster_count=5,
+    rings_per_cluster=(10, 17),
+    radius_range=(40, 97),
+    spacing_range=(7, 12),
     color=(65, 155, 148),
-    opacity=190,
+    opacity=220,
+    line_width=2,
     seed=3,
 )
 
+# Other effects retained for comparison.
 vectors = generate_vectors(
-    size,
-    path_count=24,
-    color=(205, 225, 220),
-    opacity=165,
-    line_width=1,
-    seed=5,
+    size, path_count=24, color=(205, 225, 220),
+    opacity=165, line_width=1, seed=5,
 )
 
+# 3. GLITCH: dense groups of varied-size fragments.
 glitch = generate_glitch(
     photo,
-    fragment_count=35,
-    fragment_size=(24, 18),
-    max_displacement=65,
-    opacity=230,
+    fragment_count=90,
+    cluster_count=4,
+    min_fragment_fraction=(0.025, 0.025),
+    max_fragment_fraction=(0.18, 0.14),
+    cluster_spread=0.065,
+    displacement=0.045,
+    opacity=245,
     seed=7,
 )
 
 halftone = generate_halftone(
-    photo,
-    spacing=10,
-    max_radius=3.2,
-    color=(18, 28, 30),
-    opacity=180,
-    angle_degrees=0,
+    photo, spacing=10, max_radius=3.2,
+    color=(18, 28, 30), opacity=180, angle_degrees=0,
 )
 
-# Displacement is a transformed copy of the photo, not a transparent drawing.
+# 4. DISPLACEMENT: stronger, localized warping.
 displaced_photo = generate_displacement(
     photo,
-    amount=5,
-    scale=65,
+    amount=32,
+    scale=32,
     direction="both",
+    localized=True,
     seed=9,
 )
 
-# --- Save individual previews so you can judge each effect separately ---
+# Save individual previews. Transparent effects can be viewed over the photo
+# by opening the corresponding *_over_photo.jpg preview as well.
 organic.save(EXPORT_DIR / "test_organic.png")
 concentric.save(EXPORT_DIR / "test_concentric.png")
 vectors.save(EXPORT_DIR / "test_vectors.png")
 glitch.save(EXPORT_DIR / "test_glitch.png")
 halftone.save(EXPORT_DIR / "test_halftone.png")
-displaced_photo.save(EXPORT_DIR / "test_displacement.png")
+displaced_photo.convert("RGB").save(EXPORT_DIR / "test_displacement.jpg", quality=95)
 
-# --- Composite: order matters; later layers appear on top ---
-# Start with the photo, then apply a subtle displaced-photo blend, then graphics.
+for name, layer in [
+    ("organic", organic), ("concentric", concentric),
+    ("vectors", vectors), ("glitch", glitch), ("halftone", halftone),
+]:
+    preview = composite_effects(photo, [
+        {"layer": layer, "mask": full_mask, "opacity": 1.0}
+    ])
+    preview.convert("RGB").save(EXPORT_DIR / f"{name}_over_photo.jpg", quality=94)
+
+# Composite order: displaced image first, then texture and graphic overlays.
+# The displacement mask confines the strongest change to broad regions.
+displacement_mask = create_elliptical_mask(
+    size, center=(0.52, 0.52), radii=(0.48, 0.48), feather=0.55
+)
 result = composite_effects(
     photo,
     [
-        {
-            "layer": displaced_photo,
-            "mask": create_elliptical_mask(
-                size, center=(0.50, 0.50), radii=(0.48, 0.48), feather=0.35
-            ),
-            "opacity": 0.35,
-            "blend_mode": "normal",
-        },
-        {"layer": halftone, "mask": full_mask, "opacity": 0.55, "blend_mode": "normal"},
-        {"layer": glitch, "mask": full_mask, "opacity": 0.85, "blend_mode": "normal"},
-        {"layer": concentric, "mask": full_mask, "opacity": 1.0, "blend_mode": "normal"},
-        {"layer": vectors, "mask": full_mask, "opacity": 0.9, "blend_mode": "normal"},
-        {"layer": organic, "mask": full_mask, "opacity": 1.0, "blend_mode": "normal"},
+        {"layer": displaced_photo, "mask": displacement_mask,
+         "opacity": 0.82, "blend_mode": "normal"},
+        {"layer": halftone, "mask": full_mask, "opacity": 0.48, "blend_mode": "color_dodge"},
+        {"layer": glitch, "mask": full_mask, "opacity": 0.95},
+        {"layer": concentric, "mask": full_mask, "opacity": 1.0, "blend_mode": "difference"},
+        {"layer": organic2, "mask": full_mask, "opacity": 1.0, "blend_mode": "difference"},
+        {"layer": organic, "mask": full_mask, "opacity": 1.0, "blend_mode": "difference"},
     ],
 )
 
