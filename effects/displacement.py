@@ -1,3 +1,7 @@
+"""
+Takes image and shifts pixels around to make image look warped 
+
+"""
 import cv2
 import numpy as np
 from PIL import Image
@@ -7,16 +11,31 @@ def generate_displacement(
     image, amount=28.0, scale=28.0, direction="both",
     localized=True, seed=42,
 ):
-    
-    source = np.asarray(image.convert("RGB"))
-    height, width = source.shape[:2]
+    """
+    Args:
+        image: image lol
+        amount: how strongly pixels get displaced(shifted)
+        scale: how large/small distortion patterns are 
+        direction: are pixels shifted horizontally, vertically, or both 
+        localized: wehther distortion is concentrated in certain areas
+        seed: makes random distortion reproducible 
+    """
+    source = np.asarray(image.convert("RGB")) #convert image to numpy array (RGB or RGBA), convert (PIL)
+    height, width = source.shape[:2] #shape is row, col, channels. :2 is first 2
     rng = np.random.default_rng(seed)
 
+    #helper function to create a map of numbers for the whole image. pos = move, neg = mov opposit, zero = don't move this pixel
     def smooth_field(divisor):
-        sw = max(3, int(width / divisor))
-        sh = max(3, int(height / divisor))
-        field = rng.normal(0, 1, (sh, sw)).astype(np.float32)
-        return cv2.resize(field, (width, height), interpolation=cv2.INTER_CUBIC)
+        """
+        field is grid of numbers 
+
+        Args: 
+            divisor: 
+        """
+        sw = max(3, int(width / divisor)) #smooth field width
+        sh = max(3, int(height / divisor)) #smooth field heihgt, cuts down random val generating to smaller area (dealing w areas of distortion not singular pixel by pixel)
+        field = rng.normal(0, 1, (sh, sw)).astype(np.float32) #grid of random numbers, but we want it to still be bell shaped dist, more organic for visual noise
+        return cv2.resize(field, (width, height), interpolation=cv2.INTER_CUBIC) #resizes field back to the whole image, pixel by pixel (open cv )
 
     dx = smooth_field(scale) * 0.78 + smooth_field(max(5, scale/3)) * 0.22
     dy = smooth_field(scale) * 0.78 + smooth_field(max(5, scale/3)) * 0.22
