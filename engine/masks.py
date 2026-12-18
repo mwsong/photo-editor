@@ -1,7 +1,10 @@
+"""
+creates masks for the effect layer 
+"""
 import numpy as np
 from PIL import Image
 
-
+#just white the whole effect basically 
 def create_full_mask(size, value=255):
     return Image.new("L", size, int(np.clip(value, 0, 255)))
 

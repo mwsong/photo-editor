@@ -1,3 +1,8 @@
+"""
+drawing comosition of colored circles, outlines, crosshairs, centers,
+rndom distribution 
+grahic generator, not maniulating ixels 
+"""
 import numpy as np
 from PIL import Image, ImageDraw
 
@@ -15,6 +20,27 @@ def generate_organic(
     scale=1.0, crosshair_probability=0.35, crosshair_color=(35, 35, 35),
     crosshair_width=1, crosshair_length=1.35, seed=42,
 ):
+    """
+    Args:
+        size: canvas dims 
+        centers: cluster locations 
+        circle_count: number of circles 
+        min_radius: minimum circle radius 
+        max_radius: maximum circle radius 
+        colors: color palette 
+        outline_color: circle outline color
+        outline_width: circle outline thickness
+        dot_color: center dot color
+        dot_radius: center dot radius
+        opacity: circle fill opacity
+        spread: how far circles scatter around chosen anchor points
+        scale: scales circle dims 
+        crosshair_probability: probability of adding crosshairs
+        crosshair_color:crosshair color
+        crosshair_width:crosshair line thickness
+        crosshair_length: crosshair size relative to circle 
+        seed:
+    """
     width, height = size
     layer = Image.new("RGBA", size, (0, 0, 0, 0))
     draw = ImageDraw.Draw(layer)
@@ -27,6 +53,7 @@ def generate_organic(
             (0.09, 0.82), (0.42, 0.87), (0.78, 0.84), (0.96, 0.78),
         ]
 
+
     for _ in range(int(circle_count)):
         anchor = centers[int(rng.integers(0, len(centers)))]
         radius = float(rng.uniform(min_radius, max_radius) * scale)
@@ -34,7 +61,7 @@ def generate_organic(
                            radius + 1, max(radius + 1, width - radius - 2)))
         cy = float(np.clip(anchor[1] * height + rng.normal(0, spread * height),
                            radius + 1, max(radius + 1, height - radius - 2)))
-        box = (cx-radius, cy-radius, cx+radius, cy+radius)
+        box = (cx-radius, cy-radius, cx+radius, cy+radius) #bounds for pos/size of circle 
         fill = palette[int(rng.integers(0, len(palette)))]
         draw.ellipse(box, fill=(*fill, int(np.clip(opacity, 0, 255))))
         draw.ellipse(box, outline=(*outline_color, 230),

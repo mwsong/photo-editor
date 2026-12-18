@@ -1,3 +1,6 @@
+"""
+clustered glitch effect by taking fragments from original image then moving them to new positions and then overlaying them 
+"""
 import numpy as np
 from PIL import Image
 
@@ -9,7 +12,19 @@ def generate_glitch(
     cluster_spread=0.075, displacement=0.045,
     centers=None, opacity=245, seed=42,
 ):
-
+    """
+    Args:
+        image: original image to manipulate 
+        fragment_count: how many fragments genereated 
+        cluster_count: how many spatial clusters selected 
+        min_fragment_fraction: controls min dimensions of each rectangular fraction
+        max_fragment_fraction: max hieght and width fraction 
+        cluster_spread: how widely fragments scatter around chosen cluster center 
+        displacement: how far fragments move from original pos
+        centers: where clusters located
+        opacity: transparency of each fragment 
+        seed: 
+    """
     source = image.convert("RGB")
     width, height = source.size
     layer = Image.new("RGBA", source.size, (0, 0, 0, 0))
@@ -20,8 +35,9 @@ def generate_glitch(
     cluster_count = max(1, min(int(cluster_count), len(centers)))
     chosen = [centers[i] for i in rng.choice(len(centers), cluster_count, replace=False)]
 
+    #individual fragments
     for _ in range(int(fragment_count)):
-        anchor = chosen[int(rng.integers(0, len(chosen)))]
+        anchor = chosen[int(rng.integers(0, len(chosen)))] #random center 
         fw = int(np.clip(rng.uniform(min_fragment_fraction[0], max_fragment_fraction[0]) * width, 5, width))
         fh = int(np.clip(rng.uniform(min_fragment_fraction[1], max_fragment_fraction[1]) * height, 5, height))
 
@@ -33,7 +49,7 @@ def generate_glitch(
         ny = int(np.clip(sy + dy, 0, height-fh))
 
         fragment = source.crop((sx, sy, sx+fw, sy+fh)).convert("RGBA")
-        alpha = Image.new("L", fragment.size, int(np.clip(opacity, 0, 255)))
+        alpha = Image.new("L", fragment.size, int(np.clip(opacity, 0, 255)))#grayscale image, transparent 
         fragment.putalpha(alpha)
         layer.alpha_composite(fragment, (nx, ny))
 

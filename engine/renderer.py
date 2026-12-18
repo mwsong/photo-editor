@@ -1,9 +1,19 @@
+"""
+combines base image with an effect layer and a mask 
+"""
 import numpy as np
 from PIL import Image
 
 
 def blend_images(base_image, effect_layer, mask=None, opacity=1.0, blend_mode="difference"):
-    
+    """
+    Args:
+        base_image: base image duh 
+        effect_layer:... yk lol
+        mask: for the effect layer before compositing onto base image
+        opacity: visibility of effect 
+        blend_mode: how the layer is composited to the base image 
+    """
     base = base_image.convert("RGBA")
     effect = effect_layer.convert("RGBA")
 
