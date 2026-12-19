@@ -17,6 +17,7 @@ input[type="file"] {
 /*editor and preview layout*/
 .editor {
     display: flex; /*lines everything next to each other and at top*/
+    flex-wrap:wrap;
     gap: 10px;
     align-items: flex-start;
 }
@@ -207,11 +208,18 @@ button:disabled {
 }
 
 /*status messages at the top for knowing when to upload*/
-#status {
+#status{
     font-size: 15px;
     color: #666;
     min-height: 10px;
     margin-bottom: 3px;
+}
+.tw-section{
+    flex: 0 0 100%;
+    text-align: right;
+    font-size: 7px;
+    color:#666;
+    min-height: 6px
 }
 
 /*responsive layout for smaller windows*/
