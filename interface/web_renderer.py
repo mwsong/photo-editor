@@ -46,6 +46,6 @@ def render_image(photo, settings):
         effects.append({
             "layer": layer, 
             "opacity": float(layer_settings.get("opacity", LAYER_DEFAULTS[name][1]))/100,
-            "blend_mode": LAYER_DEFAULTS[name][2],
+            "blend_mode": layer_settings.get("blend_mode", LAYER_DEFAULTS[name][2]),
         })
     return composite_effects(photo, effects)

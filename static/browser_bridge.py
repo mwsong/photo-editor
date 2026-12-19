@@ -1,4 +1,3 @@
-
 import json
 from PIL import Image
 from interface.web_renderer import render_image

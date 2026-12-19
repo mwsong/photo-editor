@@ -56,7 +56,12 @@ def generate_organic(
 
     for _ in range(int(circle_count)):
         anchor = centers[int(rng.integers(0, len(centers)))]
-        radius = float(rng.uniform(min_radius, max_radius) * scale)
+        size_scale = min(width, height) / 1000
+
+        radius = float(
+            rng.uniform(min_radius, max_radius) * scale * size_scale
+        )
+        
         cx = float(np.clip(anchor[0] * width + rng.normal(0, spread * width),
                            radius + 1, max(radius + 1, width - radius - 2)))
         cy = float(np.clip(anchor[1] * height + rng.normal(0, spread * height),

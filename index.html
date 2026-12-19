@@ -15,15 +15,7 @@
         <header>
             <h1>now we're going in circles</h1>
         </header>
-
-        <section class="upload-section">
-            <label for="image-upload">upload image</label>
-            <input
-                type="file"
-                id="image-upload"
-                accept="image/*"
-            >
-        </section>
+        <p id="status">and we're running in circles...</p>
 
         <section class="editor">
             <div class="preview-section">
@@ -36,134 +28,68 @@
             </div>
 
             <aside class="controls">
+
                 <div class="effect-grid">
-                    <button
-                        class="effect-button selected"
-                        data-effect="displacement"
-                        type="button"
-                    >
-                        <img
-                            src="static/icons/displacement.png"
-                            class="pixel-icon"
-                            alt=""
-                        />
-                        <span>displacement</span>
-                    </button>
-                    
-                    <button
-                        class="effect-button selected"
-                        data-effect="halftone"
-                        type="button"
-                    >
-                        <img
-                            src="static/icons/halftone.png"
-                            class="pixel-icon"
-                            alt=""
-                        />
-                        <span>halftone</span>
-                    </button>
-                    
-                    <button
-                        class="effect-button selected"
-                        data-effect="rotated"
-                        type="button"
-                    >
-                        <img
-                            src="static/icons/rotated.png"
-                            class="pixel-icon"
-                            alt=""
-                        />
-                        <span>rotated</span>
-                    </button>
-                    
-                    <button
-                        class="effect-button selected"
-                        data-effect="glitch"
-                        type="button"
-                    >
-                        <img
-                            src="static/icons/glitch.png"
-                            class="pixel-icon"
-                            alt=""
-                        />
-                        <span>glitch</span>
-                    </button>            
 
-                    <button
-                        class="effect-button selected"
-                        data-effect="concentric"
-                        type="button"
-                    >
-                        <img
-                            src="static/icons/concentric.png"
-                            class="pixel-icon"
-                            alt=""
-                        />
-                        <span>concentric</span>
+                    <button class="effect-button active"
+                        data-effect="displacement" type="button"
+                        aria-label="Toggle displacement" aria-pressed="true">
+                        <img src="static/icons/displacement.png" class="pixel-icon" alt="">
                     </button>
 
-                    <button
-                        class="effect-button selected"
-                        data-effect="organic"
-                        type="button"
-                    >
-                        <img
-                            src="static/icons/organic.png"
-                            class="pixel-icon"
-                            alt=""
-                        />
-                        <span>organic</span>
+                    <button class="effect-button active"
+                        data-effect="halftone" type="button"
+                        aria-label="Toggle halftone" aria-pressed="true">
+                        <img src="static/icons/halftone.png" class="pixel-icon" alt="">
                     </button>
 
-                    
-                </div>
+                    <button class="effect-button active"
+                        data-effect="rotated" type="button"
+                        aria-label="Toggle rotated" aria-pressed="true">
+                        <img src="static/icons/rotated.png" class="pixel-icon" alt="">
+                    </button>
 
-                <div class="effect-settings">
-                    <div class="setting">
-                        <label for="opacity">
-                            opacity
-                            <span id="opacity-value">100%</span>
-                        </label>
+                    <button class="effect-button active"
+                        data-effect="glitch" type="button"
+                        aria-label="Toggle glitch" aria-pressed="true">
+                        <img src="static/icons/glitch.png" class="pixel-icon" alt="">
+                    </button>
 
-                        <input
-                            type="range"
-                            id="opacity"
-                            min="0"
-                            max="100"
-                            value="100"
-                        >
-                    </div>
+                    <button class="effect-button active"
+                        data-effect="concentric" type="button"
+                        aria-label="Toggle concentric" aria-pressed="true">
+                        <img src="static/icons/concentric.png" class="pixel-icon" alt="">
+                    </button>
 
-                    <div class="setting">
-                        <label for="seed">seed</label>
-
-                        <input
-                            type="number"
-                            id="seed"
-                            value="42"
-                            min="0"
-                        >
-                    </div>
-
-                    <button id="randomize-seed" type="button">
-                        randomize seed
+                    <button class="effect-button active"
+                        data-effect="organic" type="button"
+                        aria-label="Toggle organic" aria-pressed="true">
+                        <img src="static/icons/organic.png" class="pixel-icon" alt="">
                     </button>
 
                 </div>
+
+                <div id="effect-settings"></div>
 
                 <div class="actions">
-                    <button
-                        id="export-button"
-                        type="button"
-                        disabled
+                    <label for="image-upload" class="action-button">
+                        upload
+                    </label>
+
+                    <input
+                        type="file"
+                        id="image-upload"
+                        accept="image/*"
                     >
-                        export image
+
+                    <button id="export-button" type="button" disabled>
+                        export
                     </button>
                 </div>
 
-                <p id="status">and we're running in circles...</p>
 
             </aside>
+
 
         </section>
 

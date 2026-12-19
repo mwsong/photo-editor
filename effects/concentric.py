@@ -33,7 +33,9 @@ def generate_concentric(
     layer = Image.new("RGBA", size, (0, 0, 0, 0)) #mode (red, green, blue, alpha{transp}), size, color
     draw = ImageDraw.Draw(layer) 
     rng = np.random.default_rng(seed) #same sequence of numbers for each seed so each effect is more deterministic than pure random
-    
+
+    size_scale = min(width, height) / 1000
+
     #default centers (just random numbers) kinda spread around, decimals so we can normalize by multiplying to size (diff sizes per images)
     if centers is None:
         centers = [
@@ -53,8 +55,8 @@ def generate_concentric(
 
         count = int(rng.integers(rings_per_cluster[0], rings_per_cluster[1]+1)) #randon int in range
         #base radius 
-        base = float(rng.uniform(*radius_range)) #unpacks tuple into separate args, rng.unfiorm just random float number wthin range
-        spacing = float(rng.uniform(*spacing_range))
+        base = float(rng.uniform(*radius_range) * size_scale)
+        spacing = float(rng.uniform(*spacing_range) * size_scale)
 
         #for channel in a root color, add a ranodm int but clip it if its outside 0 or 255 
         new_channels = []
@@ -79,5 +81,5 @@ def generate_concentric(
             pts = list(zip(cx+r*np.cos(angles), cy+r*np.sin(angles))) #turns radii to coords (again cos(theta), sin(theta))
             #expects line(xy{coords of all points}, fill=color, width)
             draw.line(pts+[pts[0]], fill=(*local_color, local_alpha),
-                      width=max(1, int(line_width)))
+                      width=max(1, int(line_width * size_scale)))
     return layer
