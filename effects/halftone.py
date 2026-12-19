@@ -13,6 +13,7 @@ def generate_halftone(
     color=(25, 35, 38),
     opacity=210,
     angle_degrees=0,
+    seed=42
 ):
     """
     Args:
@@ -22,6 +23,7 @@ def generate_halftone(
         color: color duh 
         opacity: transparency of the dots 
         angle_degrees: rotation, rotating coordinate system
+        seed: just here for the window.py
     """
     source = image.convert("RGB")
     width, height = source.size

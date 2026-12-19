@@ -1,0 +1,118 @@
+body {
+    margin: 0;
+    padding: 30px;
+    background: #f2f0e9;
+    color: #222;
+    font-family: Arial, sans-serif;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+header h2 {
+    letter-spacing: 2px;
+}
+
+button, .upload-button {
+    cursor: pointer;
+    border: 1px solid #222;
+    background: transparent;
+    padding: 9px 14px;
+    font: inherit;
+}
+
+input[type="file"] {
+    display: none;
+}
+
+main {
+    max-width: 1000px;
+    margin: auto;
+}
+
+.preview {
+    background: #dedbd2;
+    min-height: 350px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 30px;
+}
+
+.preview img {
+    max-width: 100%;
+    max-height: 650px;
+    object-fit: contain;
+}
+
+.effect-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.effect-button {
+    width: 110px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid #aaa;
+}
+
+.effect-button img {
+    width: 75px;
+    height: 75px;
+    object-fit: contain;
+}
+
+.effect-button.active {
+    border: 2px solid #398d8a;
+    background: #e0e9e5;
+}
+
+.controls {
+    margin-top: 30px;
+    max-width: 350px;
+}
+
+.controls label {
+    display: flex;
+    justify-content: space-between;
+    margin: 12px 0;
+}
+
+input[type="range"] {
+    width: 100%;
+}
+
+.seed-row {
+    display: flex;
+    gap: 10px;
+}
+
+.seed-row input {
+    width: 100px;
+}
+
+#status {
+    min-height: 20px;
+    font-size: 13px;
+    color: #666;
+    margin-bottom: 14px;
+}
+
+.effect-button.selected {
+    outline: 2px solid #398d8a;
+    outline-offset: 3px;
+}
+
+button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}

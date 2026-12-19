@@ -2,7 +2,7 @@
 clustered glitch effect by taking fragments from original image then moving them to new positions and then overlaying them 
 """
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
 
 def generate_glitch(
@@ -17,7 +17,7 @@ def generate_glitch(
         image: original image to manipulate 
         fragment_count: how many fragments genereated 
         cluster_count: how many spatial clusters selected 
-        min_fragment_fraction: controls min dimensions of each rectangular fraction
+        min_fragment_fraction: controls min dimensions of each circle
         max_fragment_fraction: max hieght and width fraction 
         cluster_spread: how widely fragments scatter around chosen cluster center 
         displacement: how far fragments move from original pos
@@ -38,19 +38,35 @@ def generate_glitch(
     #individual fragments
     for _ in range(int(fragment_count)):
         anchor = chosen[int(rng.integers(0, len(chosen)))] #random center 
-        fw = int(np.clip(rng.uniform(min_fragment_fraction[0], max_fragment_fraction[0]) * width, 5, width))
-        fh = int(np.clip(rng.uniform(min_fragment_fraction[1], max_fragment_fraction[1]) * height, 5, height))
 
-        sx = int(np.clip(anchor[0] * width + rng.normal(0, cluster_spread * width) - fw/2, 0, width-fw))
-        sy = int(np.clip(anchor[1] * height + rng.normal(0, cluster_spread * height) - fh/2, 0, height-fh))
+        radius_fraction = rng.uniform(
+            min_fragment_fraction[0],
+            max_fragment_fraction[0]
+        )
+
+        radius = int(np.clip(
+            radius_fraction * min(width, height),
+            3,
+            min(width, height) // 2
+        ))
+
+        sx = int(np.clip(anchor[0]*width + rng.normal(0, cluster_spread * width), radius, width - radius - 1))
+        sy = int(np.clip(anchor[1]*height + rng.normal(0, cluster_spread * height), radius, height - radius - 1))
+        
         dx = int(rng.normal(0, displacement * width))
         dy = int(rng.normal(0, displacement * height))
-        nx = int(np.clip(sx + dx, 0, width-fw))
-        ny = int(np.clip(sy + dy, 0, height-fh))
 
-        fragment = source.crop((sx, sy, sx+fw, sy+fh)).convert("RGBA")
-        alpha = Image.new("L", fragment.size, int(np.clip(opacity, 0, 255)))#grayscale image, transparent 
-        fragment.putalpha(alpha)
-        layer.alpha_composite(fragment, (nx, ny))
+        nx = int(np.clip(sx + dx, radius, width-radius -1))
+        ny = int(np.clip(sy + dy, radius, height-radius-1))
+
+        box =(sx-radius, sy-radius, sx+radius, sy+radius)
+        
+        fragment = source.crop(box).convert("RGBA")
+        mask = Image.new("L", fragment.size, 0)
+        draw = ImageDraw.Draw(mask)
+        draw.ellipse((0, 0, fragment.width - 1, fragment.height - 1), fill=int(np.clip(opacity, 0, 255)))
+
+        fragment.putalpha(mask)
+        layer.alpha_composite(fragment, (nx-radius, ny-radius))
 
     return layer

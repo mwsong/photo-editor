@@ -1,0 +1,152 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>circles by Nation vI</title>
+    <link rel="stylesheet" href="./static/style.css">
+</head>
+
+
+<body>
+    <main class="app">
+
+        <header>
+            <h1>now we're going in circles</h1>
+        </header>
+
+        <section class="upload-section">
+            <label for="image-upload">upload image</label>
+            <input
+                type="file"
+                id="image-upload"
+                accept="image/*"
+            >
+        </section>
+
+        <section class="editor">
+            <div class="preview-section">
+                <div class="preview-container">
+                    <img
+                        id="image-preview"
+                        alt="edited image will appear here!"
+                    >
+                </div>
+            </div>
+
+            <aside class="controls">
+                <div class="effect-grid">
+                    <button
+                        class="effect-button selected"
+                        data-effect="displacement"
+                        type="button"
+                    >
+                        <img src="./static/icons/displacement.png" alt="">
+                        <span>displacement</span>
+                    </button>
+                    
+                    <button
+                        class="effect-button selected"
+                        data-effect="halftone"
+                        type="button"
+                    >
+                        <img src="./static/icons/halftone.png" alt="">
+                        <span>halftone</span>
+                    </button>
+                    
+                    <button
+                        class="effect-button selected"
+                        data-effect="rotated"
+                        type="button"
+                    >
+                        <img src="./static/icons/rotated.png" alt="">
+                        <span>rotated</span>
+                    </button>
+                    
+                    <button
+                        class="effect-button selected"
+                        data-effect="glitch"
+                        type="button"
+                    >
+                        <img src="./static/icons/glitch.png" alt="">
+                        <span>glitch</span>
+                    </button>            
+
+                    <button
+                        class="effect-button selected"
+                        data-effect="concentric"
+                        type="button"
+                    >
+                        <img src="./static/icons/concentric.png" alt="">
+                        <span>concentric</span>
+                    </button>
+
+                    <button
+                        class="effect-button selected"
+                        data-effect="organic"
+                        type="button"
+                    >
+                        <img src="./static/icons/organic1.png" alt="">
+                        <span>organic</span>
+                    </button>
+
+                    
+                </div>
+
+                <div class="effect-settings">
+                    <div class="setting">
+                        <label for="opacity">
+                            opacity
+                            <span id="opacity-value">100%</span>
+                        </label>
+
+                        <input
+                            type="range"
+                            id="opacity"
+                            min="0"
+                            max="100"
+                            value="100"
+                        >
+                    </div>
+
+                    <div class="setting">
+                        <label for="seed">seed</label>
+
+                        <input
+                            type="number"
+                            id="seed"
+                            value="42"
+                            min="0"
+                        >
+                    </div>
+
+                    <button id="randomize-seed" type="button">
+                        randomize seed
+                    </button>
+
+                </div>
+
+                <div class="actions">
+                    <button
+                        id="export-button"
+                        type="button"
+                        disabled
+                    >
+                        export image
+                    </button>
+                </div>
+
+                <p id="status">and we're running in circles...</p>
+
+            </aside>
+
+        </section>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js"></script>
+    <script src="./static/script.js"></script>
+
+</body>
+</html>
