@@ -168,7 +168,29 @@ document.getElementById("image-upload").addEventListener(
     "change",
     async event => {
         uploadedImage = event.target.files[0];
-        if (!uploadedImage) return; //check whether exists then checks whether image
+        if (!uploadedImage) return;
+
+        if (
+            uploadedImage.type === "image/heic" ||
+            uploadedImage.type === "image/heif" ||
+            uploadedImage.name.toLowerCase().endsWith(".heic") ||
+            uploadedImage.name.toLowerCase().endsWith(".heif")
+        ) {
+            status.textContent = "converting HEIC...";
+
+            const converted = await heic2any({
+                blob: uploadedImage,
+                toType: "image/png"
+            });
+
+            uploadedImage = new File(
+                [converted],
+                "converted.png",
+                { type: "image/png" }
+            );
+        }
+        
+        //check whether exists then checks whether image
         if (!uploadedImage.type.startsWith("image/")) {
             status.textContent = "is this an image?";
             return;
