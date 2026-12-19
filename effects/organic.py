@@ -16,7 +16,7 @@ DEFAULT_PALETTE = [
 def generate_organic(
     size, centers=None, circle_count=75, min_radius=20, max_radius=52,
     colors=None, outline_color=(35, 35, 35), outline_width=1,
-    dot_color=(35, 35, 35), dot_radius=2, opacity=245, spread=0.055,
+    dot_color=(35, 35, 35), dot_radius=2, opacity=245, spread=0.095,
     scale=1.0, crosshair_probability=0.35, crosshair_color=(35, 35, 35),
     crosshair_width=1, crosshair_length=1.35, seed=42,
 ):
@@ -48,9 +48,10 @@ def generate_organic(
     palette = colors or DEFAULT_PALETTE
     if centers is None:
         centers = [
-            (0.10, 0.18), (0.38, 0.12), (0.68, 0.16), (0.91, 0.22),
-            (0.12, 0.48), (0.48, 0.48), (0.83, 0.50),
-            (0.09, 0.82), (0.42, 0.87), (0.78, 0.84), (0.96, 0.78),
+            (0.08, 0.12), (0.42, 0.08), (0.82, 0.12), (0.96, 0.32),
+            (0.08, 0.42), (0.91, 0.58),
+            (0.12, 0.91), (0.38, 0.96), (0.72, 0.91), (0.96, 0.88),
+            (0.18, 0.65),
         ]
 
 
