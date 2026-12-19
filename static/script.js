@@ -1,4 +1,3 @@
-
 const effects = {
     displacement: { enabled: true, opacity: 82, seed: 9, blend_mode: "normal" },
     halftone:     { enabled: true, opacity: 48, seed: 42, blend_mode: "color_dodge" },
@@ -7,7 +6,6 @@ const effects = {
     concentric:   { enabled: true, opacity: 100, seed: 3, blend_mode: "difference" },
     organic:      { enabled: true, opacity: 100, seed: 12, blend_mode: "difference" }
 };
-
 const blendModes = [
     "normal",
     "multiply",
@@ -35,7 +33,7 @@ async function loadPythonFile(path) {
     const url = new URL(path, document.baseURI);
     const response = await fetch(url);
     if (!response.ok) {
-        throw new Error(`Couldn't load file: ${path}`);
+        throw new Error(`couldn't load file: ${path}`);
     }
     const source = await response.text();
     pyodide.FS.writeFile("/" + path, source);
@@ -88,23 +86,20 @@ async function initializePython() {
     status.textContent = "ready! upload image";
     console.log("Pyodide initialized!");
 }
-
-
 const pythonReady = initializePython();
-
 pythonReady.catch(error => {
     console.error(error);
     status.textContent = "python failed to load: " + error.message;
 });
 
-
-
+//creates controls for all effects 
 function createEffectSettings() {
+    //loops through effects the const obj at the top (in key-value pairs)
     for (const [name, settings] of Object.entries(effects)) {
-
+        //creates new div for each effect new container
         const row = document.createElement("div");
         row.className = "effect-setting";
-
+        //html inside elem/container
         row.innerHTML = `
             <div class="sliders">
                 <div class="slider-control">
@@ -114,7 +109,7 @@ function createEffectSettings() {
                 </div>
 
                 <div class="slider-control">
-                    <label>blend mode</label>
+                    <label>blend</label>
                     <input type="range" min="0" max="5" step="1"
                         value="${blendModes.indexOf(settings.blend_mode)}"
                         class="blend-slider">
@@ -129,27 +124,25 @@ function createEffectSettings() {
         const slider = row.querySelector(".opacity-slider");
         const blendSlider = row.querySelector(".blend-slider");
         const randomizeButton = row.querySelector(".randomize-seed");
-
+        //whenever user changes the slider
         slider.addEventListener("input", () => {
             settings.opacity = Number(slider.value);
             scheduleRender();
         });
-
         blendSlider.addEventListener("input", () => {
             settings.blend_mode = blendModes[Number(blendSlider.value)];
             scheduleRender();
         });
-
         randomizeButton.addEventListener("click", () => {
             settings.seed = Math.floor(Math.random() * 1000000);
             scheduleRender();
         });
-
+        //inserts newly create row inside every time loop runs
         settingsContainer.appendChild(row);
     }
 }
 
-
+//makes effects clickable
 buttons.forEach(button => {
     button.addEventListener("click", () => {
         const name = button.dataset.effect;
@@ -157,31 +150,27 @@ buttons.forEach(button => {
         updateButtons();
         scheduleRender();
     });
-
 });
 
-
+//then update visual appearance enabled/turned off
 function updateButtons() {
     buttons.forEach(button => {
         const name = button.dataset.effect;
         const enabled = effects[name].enabled;
-
         button.classList.toggle("active", enabled);
         button.classList.toggle("inactive", !enabled);
-
         button.setAttribute("aria-pressed", String(enabled));
-
     });
 }
+
 
 document.getElementById("image-upload").addEventListener(
     "change",
     async event => {
         uploadedImage = event.target.files[0];
-        if (!uploadedImage) return;
-
+        if (!uploadedImage) return; //check whether exists then checks whether image
         if (!uploadedImage.type.startsWith("image/")) {
-            status.textContent = "upload an image";
+            status.textContent = "is this an image?";
             return;
         }
         if (originalImageURL) {
@@ -190,26 +179,24 @@ document.getElementById("image-upload").addEventListener(
         originalImageURL = URL.createObjectURL(uploadedImage);
         preview.src = originalImageURL;
         renderedImage = null;
-        exportButton.disabled = true;
-        status.textContent = "image uploaded. Rendering...";
+        exportButton.disabled = true;//disable until new image rendered
+        status.textContent = "image uploaded. rendering...";
         scheduleRender(0);
     }
 );
 
+//image render 
 function scheduleRender(delay = 250) {
-    clearTimeout(renderTimer);
+    clearTimeout(renderTimer); //debouncing
     renderTimer = setTimeout(() => {
         renderQueue = renderQueue
             .then(() => render())
             .catch(error => {
                 console.error(error);
-                status.textContent = "Render error: " + error.message;
+                status.textContent = "render error!! " + error.message;
             });
-
     }, delay);
 }
-
-
 async function render() {
 
     if (!uploadedImage) return;
@@ -220,15 +207,13 @@ async function render() {
     );
 
     pyodide.FS.writeFile("/input.png", imageBytes);
-
     pyodide.FS.writeFile(
         "/settings.json",
         JSON.stringify(effects)
     );
-
     await pyodide.runPythonAsync(`
-from browser_bridge import render_file
-render_file()
+        from browser_bridge import render_file
+        render_file()
     `);
 
     const result = pyodide.FS.readFile("/output.png");

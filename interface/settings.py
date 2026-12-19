@@ -37,8 +37,8 @@ EFFECT_FIELDS = {
     "concentric": [
         ("centers", "json", None),
         ("cluster_count", "int", 5, 1, 7, 1),
-        ("rings_per_cluster", "json", [17, 35]),
-        ("radius_range", "json", [40, 97]),
+        ("rings_per_cluster", "json", [10, 23]),
+        ("radius_range", "json", [20, 60]),
         ("spacing_range", "json", [7, 12]),
         ("color", "json", [255, 255, 255]),
         ("opacity", "int", 220, 0, 255, 1),
@@ -67,10 +67,10 @@ EFFECT_FIELDS = {
 }
 
 LAYER_DEFAULTS = {
-    "displacement": (True, 0.82, "normal"),
-    "halftone": (True, 0.48, "color_dodge"),
+    "displacement": (True, 1.0, "normal"),
+    "halftone": (True, 1.0, "normal"),
     "rotated": (True, 1.0, "normal"),
-    "glitch": (True, 0.95, "normal"),
+    "glitch": (True, 1.0, "normal"),
     "concentric": (True, 1.0, "difference"),
     "organic": (True, 1.0, "difference"),
 }
