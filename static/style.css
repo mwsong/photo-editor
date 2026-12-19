@@ -217,9 +217,9 @@ button:disabled {
 .tw-section{
     flex: 0 0 100%;
     text-align: right;
-    font-size: 7px;
+    font-size: 10px;
     color:#666;
-    min-height: 6px
+    min-height: 10px
 }
 
 /*responsive layout for smaller windows*/
