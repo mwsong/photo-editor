@@ -116,3 +116,13 @@ button:disabled {
     opacity: 0.4;
     cursor: not-allowed;
 }
+
+.pixel-icon {
+    width: 40px;
+    height: 40px;
+
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+
+    object-fit: contain;
+}
