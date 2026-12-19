@@ -164,46 +164,57 @@ function updateButtons() {
 }
 
 
+
 document.getElementById("image-upload").addEventListener(
     "change",
     async event => {
-        uploadedImage = event.target.files[0];
-        if (!uploadedImage) return;
+        const file = event.target.files[0];
+        if (!file) return;
 
-        if (
-            uploadedImage.type === "image/heic" ||
-            uploadedImage.type === "image/heif" ||
-            uploadedImage.name.toLowerCase().endsWith(".heic") ||
-            uploadedImage.name.toLowerCase().endsWith(".heif")
-        ) {
-            status.textContent = "converting HEIC...";
+        try {
+            uploadedImage = file;
 
-            const converted = await heic2any({
-                blob: uploadedImage,
-                toType: "image/png"
-            });
+            const isHEIC =
+                file.name.toLowerCase().endsWith(".heic") ||
+                file.name.toLowerCase().endsWith(".heif") ||
+                file.type === "image/heic" ||
+                file.type === "image/heif";
 
-            uploadedImage = new File(
-                [converted],
-                "converted.png",
-                { type: "image/png" }
-            );
+            if (isHEIC) {
+                status.textContent = "converting HEIC...";
+
+                const converted = await HeicTo({
+                    blob: uploadedImage,
+                    type: "image/jpeg",
+                    quality: 0.95
+                });
+
+                uploadedImage = new File(
+                    [converted],
+                    "converted.jpg",
+                    { type: "image/jpeg" }
+                );
+            }
+
+            if (!uploadedImage.type.startsWith("image/")) {
+                status.textContent = "uh is this an image?";
+                return;
+            }
+
+            if (originalImageURL) {
+                URL.revokeObjectURL(originalImageURL);
+            }
+            originalImageURL = URL.createObjectURL(uploadedImage);
+            preview.src = originalImageURL;
+            renderedImage = null;
+            exportButton.disabled = true;
+            status.textContent = "image uploaded. rendering...";
+            scheduleRender(0);
+
+        } catch (error) {
+            console.error("Upload error:", error);
+            status.textContent = "upload failed:( " + error.message;
         }
-        
-        //check whether exists then checks whether image
-        if (!uploadedImage.type.startsWith("image/")) {
-            status.textContent = "is this an image?";
-            return;
-        }
-        if (originalImageURL) {
-            URL.revokeObjectURL(originalImageURL);
-        }
-        originalImageURL = URL.createObjectURL(uploadedImage);
-        preview.src = originalImageURL;
-        renderedImage = null;
-        exportButton.disabled = true;//disable until new image rendered
-        status.textContent = "image uploaded. rendering...";
-        scheduleRender(0);
     }
 );
 
